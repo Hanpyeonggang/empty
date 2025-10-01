@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>빈집, 기형도</title>
+    <style>
+        @font-face {
+            font-family: 'NostalgicDesertYeonwoo';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2508-2@1.0/Griun_YEONWOO-Rg.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+@font-face {
+    font-family: 'GothicA1';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2205@1.0/GothicA1-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+html, body {
+    overflow: hidden;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+    
+        body {
+            background-image: url('1.png'); 
+            background-size: cover; 
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color:#553023;
+            margin: 0;
+            padding: 20px;
+            overflow-y: scroll;
+            font-family: 'NostalgicDesertYeonwoo', sans-serif;
+            font-size: 27px;
+            line-height: 1.8;
+            cursor: default; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            
+        }
+
+        .hint-text {
+                    font-family: 'GothicA1';
+                    font-size: 14px;
+                    color: #9d9d9d;
+                    text-align: center;
+                    margin-top: 20px;
+                    margin-bottom: 100px;
+                    padding: 12px 0;
+                    opacity: 0.85;
+                    max-width: 600px;}
+
+        .title {
+                font-size: 30px;
+                font-weight: 700;
+                color:#553023;
+                text-align: center;
+                position: fixed;
+                bottom: 50px;
+                left: 50%;
+                transform: translateX(-50%);
+                    }
+
+        .lyric-line {
+            padding-top: 60px;
+            text-align: center;
+            margin: 15px 0;
+            user-select: none;
+            padding: 0; 
+        }
+
+        .word {
+            display: inline-block; 
+            padding: 0 8px;
+            cursor: grab; 
+            transition: color 0.3s;
+        }
+
+        .word:hover {
+            color: #4e4e4e; 
+        }
+        
+        @keyframes fall-away {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(50deg) scale(0.5); 
+                opacity: 0;
+            }
+        }
+
+        .falling {
+            animation: fall-away 2.5s cubic-bezier(0.4, 0.05, 0.6, 1) forwards; 
+            pointer-events: none;
+            color: #ccc !important; 
+        }
+
+        .ending-message {
+            position: fixed;       
+    top: 50%;              
+    left: 50%;           
+    transform: translate(-50%, -50%); 
+    font-size: 30px;
+    color: #553023;
+    text-align: center;
+    line-height: 1.5;
+    font-weight: 500; 
+    z-index: 10;         
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="lyrics-wrapper">
+
+        <div class="hint-text">텍스트에 커서를 가까이 해서 빈방을 만들어보세요.</div>
+        
+        <div id="lyrics-container"></div>
+
+        <div>
+            <div class="title">빈집, 기형도</div>
+        </div>
+
+    </div>
+
+    <script>
+        let data = `
+사랑을 잃고 나는 쓰네
+잘 있거라, 짧았던 밤들아
+창 밖을 떠돌던 겨울 안개들아
+아무것도 모르던 촛불들아, 잘 있거라
+공포를 기다리던 흰 종이들아
+망설임을 대신하던 눈물들아
+잘 있거라, 더 이상 내 것이 아닌 열망들아
+장님처럼 나 이제 더듬거리며 문을 잠그네
+`;
+
+        let lines = data.split('\n').filter(line => line.trim() !== '');
+        let container = document.getElementById('lyrics-container');
+
+        function handleWordHover(wordElement) {
+            if (wordElement.classList.contains('falling')) {
+                return; }
+            
+            wordElement.classList.add('falling');
+            
+            setTimeout(() => {
+                let parentLine = wordElement.parentNode;
+                wordElement.remove();
+                
+                if (parentLine && parentLine.children.length === 0) {
+                    parentLine.remove();
+                    
+                    if (container.children.length === 0) {
+                        showEndingMessage();
+                    }
+                }
+            }, 2600); 
+        }
+        
+        function renderLyrics() {
+            lines.forEach((line) => {
+                let lineDiv = document.createElement('div');
+                lineDiv.className = 'lyric-line';
+                
+                let words = line.trim().split(/\s+/);
+
+                words.forEach((word) => {
+                    let wordSpan = document.createElement('span');
+                    wordSpan.className = 'word';
+                    wordSpan.textContent = word;
+                    
+                    wordSpan.addEventListener('mouseover', function() {
+                        handleWordHover(wordSpan);
+                    });
+                    
+                    lineDiv.appendChild(wordSpan);
+                });
+
+                container.appendChild(lineDiv);
+            });
+        }
+        
+        function showEndingMessage() {
+            let allGone = document.createElement('div');
+            allGone.className = 'ending-message';
+            allGone.innerHTML = "텅 빈 공간. <br> 가엾은 내 사랑 빈집에 갇혔네.";
+            container.appendChild(allGone);
+        }
+
+        renderLyrics();
+    </script>
+</body>
+</html>
